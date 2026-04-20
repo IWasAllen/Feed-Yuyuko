@@ -215,7 +215,7 @@ local function deep_copy(object, filter)
         end
 
         if type(object[i]) ~= type(v) then
-            error(string.format("attempt to tween different types with '%s' and '%s'", object[i], v))
+            error(string.format("attempt to tween different types with field '%s' and '%s'", object[i], v))
         end
 
         result[i] = deep_copy(object[i], v)
