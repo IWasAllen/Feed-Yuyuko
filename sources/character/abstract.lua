@@ -1,6 +1,6 @@
 local Statemachine = require("sources/utils/statemachine")
 
-local Base     = require("sources/character/base")
+local Body     = require("sources/character/body")
 local Dialogue = require("sources/character/dialogue")
 local Memory   = require("sources/character/memory")
 
@@ -16,7 +16,7 @@ AbstractCharacter.__index = AbstractCharacter
 function AbstractCharacter:new()
 
     local class = {}
-    class.base     = Base:new()
+    class.body     = Body:new()
     class.dialogue = Dialogue:new()
     class.state    = Statemachine:new()
     class.memory   = Memory:new()
@@ -28,10 +28,10 @@ end
 
 
 ----------------------------------------------------------------
-function AbstractCharacter:load(resources_directory, base_settings)
+function AbstractCharacter:load(resources_directory, body_settings)
 
     -- Character Body
-    self.base:load(resources_directory, base_settings)
+    self.body:load(resources_directory, body_settings)
 
     -- Character Dialogue
     self.dialogue:load(resources_directory .. "dialogue/font.ttf", resources_directory .. "dialogue/voice.wav", "nearest")
@@ -40,21 +40,21 @@ function AbstractCharacter:load(resources_directory, base_settings)
     self.state:create("idle", {
 
         enter = function()
-            self.base.resources.sprite_mouth:stop()
+            self.body.resources.sprite_mouth:stop()
 
             -- Reset wobbling effect to default
-            self.base:wobble(0.50, 0.25, 1.50)
+            self.body:wobble(0.50, 0.25, 1.50)
 
             print("[DEBUG] Character state changed to idle!")
         end;
 
-    }, true)
+    })
 
     self.state:create("speaking", {
 
         enter = function()
-            self.base.resources.sprite_mouth:play(2, 1, 0.5)
-            self.base:wobble(2.0, 0.5, 0.5)
+            self.body.resources.sprite_mouth:play(2, 1, 0.5)
+            self.body:wobble(2.0, 0.5, 0.5)
         end;
 
         update = function(deltaTime)
@@ -95,7 +95,7 @@ function AbstractCharacter:update(deltaTime)
 
     self.state:update(deltaTime)
 
-    self.base:update(deltaTime)
+    self.body:update(deltaTime)
 
     self.dialogue:update(deltaTime)
 
@@ -106,11 +106,11 @@ end
 function AbstractCharacter:draw()
 
     -- Drawing body
-    self.base:draw(AbstractCharacter)
+    self.body:draw(AbstractCharacter)
 
     -- Drawing text dialogue
     love.graphics.push()
-        love.graphics.translate(self.base.cache.half_width * self.base.settings.scale, -48)
+        love.graphics.translate(self.body.cache.half_width * self.body.settings.scale, -48)
         self.dialogue:draw()
     love.graphics.pop()
 

@@ -1,4 +1,7 @@
-local Pitches = {
+----------------------------------------------------------------
+-- Private
+----------------------------------------------------------------
+local EnumPitches = {
     major   = {1.00, 1.12, 1.25, 1.33, 1.49, 1.68, 1.88, 2.00},
     minor   = {1.00, 1.12, 1.18, 1.33, 1.49, 1.58, 1.88, 2.00},
     whole   = {1.00, 1.12, 1.25, 1.41, 1.58, 1.78, 2.00},
@@ -6,56 +9,22 @@ local Pitches = {
     klezmer = {1.00, 1.05, 1.25, 1.33, 1.49, 1.58, 1.78, 2.00}
 }
 
-local function getNoisedPitch(pitches, time, seed)
 
-    local noise = love.math.noise(time / 4, seed)
-
-    ------------------------------------------------
-    -- Adding variety for complex and catchy sounding
-    ------------------------------------------------
-    local variety = love.math.noise(noise * 500, seed * (noise + 0.15)) * 6 - 3.5
-
-    if time <= 2 then
-        variety = math.random(-4, -2)
-    end
-
-    ------------------------------------------------
-    local index = (noise * #pitches) + variety
-    
-    -- clamp index
-    index = math.max(1, math.min(#pitches, index))
-
-    -- print(string.format("%.2f : (%+.2f) = %s", noise * #pitches, variety, string.rep('#', index))) -- debug
-
-    return pitches[math.floor(index)]
-
-end
-
-
+----------------------------------------------------------------
+-- Class
 ----------------------------------------------------------------
 local Dialogue = {}
 Dialogue.__index = Dialogue
 
 
 ----------------------------------------------------------------
-function Dialogue:new()
+function Dialogue.new()
 
-    local class   = {}
-    class.color   = {0, 0, 0, 1}
-    class.font    = nil
-    class.pitches = Pitches["whole"]
-    class.text    = nil
-    class.voice   = nil
+    local self = setmetatable({}, Dialogue)
 
-    class.content = ""
-    class.index   = 1
-    class.speed   = 1.0
-    class.timer   = 1.0
 
-    class.fadeOpacity = 1.0
 
-    setmetatable(class, self)
-    return class
+    return self
 
 end
 
@@ -156,6 +125,7 @@ function Dialogue:update(deltaTime)
 
     if magnitude <= 3 then  -- play final note on scale
         local subtract = math.floor(magnitude ^ 1.33)
+        print(#self.content, self.content, self.index, magnitude, subtract, deltaTime)
         self.voice:setPitch(self.pitches[#self.pitches - subtract])
     else
         local seed = (#self.content * string.byte(self.content))
