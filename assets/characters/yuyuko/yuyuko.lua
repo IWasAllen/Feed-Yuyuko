@@ -91,7 +91,7 @@ function Yuyuko:load()
     m_particle_puke:setLinearAcceleration(-400, 1024, 128, 64)
     m_particle_puke:setParticleLifetime(1)
     m_particle_puke:setRotation(-90, 90)
-    m_particle_puke:setSizes(1, 2)
+    m_particle_puke:setSizes(0.5, 1.75, 2)
     m_particle_puke:setSpin(0, 10)
     m_particle_puke:stop()
 
@@ -113,8 +113,8 @@ function Yuyuko:load()
     
             m_chew_time = 0
 
-            self.base.resources.sprite_mouth:play(3, 5, 0.35)
-            self.base:wobble(3.75, 0.25, 0.125)
+            self.body.resources.sprite_mouth:play(3, 5, 0.35)
+            self.body:wobble(3.75, 0.25, 0.5)
 
         end;
 
@@ -124,7 +124,7 @@ function Yuyuko:load()
             m_chew_time = m_chew_time + deltaTime
 
             if m_chew_time >= m_chew_duration then
-                self.base:blink()
+                self.body:blink()
 
                 -- this will also leave this state
                 m_sound_burp:play()
@@ -149,13 +149,13 @@ function Yuyuko:load()
 
             m_puke_time = 0
 
-            self.base:blink(m_puke_duration)            
-            self.base:emotion("disgust")
-            self.base.resources.sprite_mouth:play(2, 2, 1)
-            self.base:wobble(1.50, 3.00, 0.75)
+            self.body:blink(m_puke_duration)            
+            self.body:emotion("disgust")
+            self.body.resources.sprite_mouth:play(2, 2, 1)
+            self.body:wobble(1.50, 3.00, 0.75)
 
             m_particle_puke:start()
-            m_particle_puke:emit(4)
+            m_particle_puke:emit(5)
 
         end;
 
