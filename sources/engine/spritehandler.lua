@@ -1,62 +1,81 @@
 ----------------------------------------------------------------
 -- Class
 ----------------------------------------------------------------
-local SpriteHandler, m_objset = {}, {}
+local SpriteHandler, objset = {}, {}
 SpriteHandler.__index = SpriteHandler
 
 
 ----------------------------------------------------------------
-function SpriteHandler:new(filename, frame_width, frame_height)
+function SpriteHandler.new(filename, frame_width, frame_height)
 
-    local class = {}
+    local self = setmetatable({}, SpriteHandler)
 
-    class.image = love.graphics.newImage(filename)
-    class.quads = {}
+    self.image = love.graphics.newImage(filename)
+    self.quads = {}
 
-    class.looped = false
-    class.speed  = 0.0
-    class.time   = 0.0
+    self.loop  = false
+    self.speed = 0.0
+    self.time  = 0.0
 
-    class.column_row = 1
-    class.column_x   = 1
-    class.column_y   = 1
+    self.column_start = 1
+    self.column_end   = 1
+    self.column_row   = 1
 
     -- Iterate each rows
-    for y = 0, class.image:getHeight() - frame_height, frame_height do
-        local row = y / frame_height + 1
-        class.quads[row] = {}
+    for j = 0, self.image:getHeight() - frame_height, frame_height do
+        table.insert(self.quads, {})
 
-        -- Slice each columns into quads
-        for x = 0, class.image:getWidth() - frame_width, frame_width do
-            table.insert(class.quads[row], love.graphics.newQuad(
-                x,
-                y,
+        -- Iterate each columns and turn into quads
+        for i = 0, self.image:getWidth() - frame_width, frame_width do
+            table.insert(self.quads[#self.quads], love.graphics.newQuad(
+                i,
+                j,
                 frame_width,
                 frame_height,
-                class.image
+                self.image
             ))
         end
     end
 
-    setmetatable(class, self)
-    return class
+    return self
 
 end
 
 
 ----------------------------------------------------------------
-function SpriteHandler:play(start_column, end_column, duration, isLooped)
+function SpriteHandler.update(deltaTime)
 
-    self.looped = isLooped ~= false
+    for obj in pairs(objset) do
+        if obj.loop then
+            obj.time = (obj.time + deltaTime * obj.speed) % 1
+        else
+            obj.time = obj.time + deltaTime * obj.speed
+
+            -- Expiration
+            if obj.time > 1 then
+                obj.time = 1
+                objset[obj] = nil
+            end
+        end
+    end
+
+end
+
+
+----------------------------------------------------------------
+function SpriteHandler:play(starting_column, ending_column, duration, looping)
+    
+    self.loop = looping ~= false
     self.speed = 1 / duration
     self.time = 0
 
-    -- Adding (+1) to see the final frame when using lerp (0.9999 is used to avoid array out of bounds)
-    self.column_x = start_column + (start_column > end_column and 0.9999 or 0)
-    self.column_y = end_column + (start_column < end_column and 0.9999 or 0)
+    -- Add +1 to see the final frame when using lerp (0.99 is used to avoid array out of bounds)
+    self.column_start = starting_column + (starting_column > ending_column and 0.99 or 0)
+    self.column_end = ending_column + (starting_column < ending_column and 0.99 or 0)
 
-    -- Add in the set to update it overtime
-    m_objset[self] = true
+    -- Add in the object set to update it overtime
+    print(self.column_start, self.column_end)
+    objset[self] = true
 
 end
 
@@ -72,31 +91,10 @@ end
 ----------------------------------------------------------------
 function SpriteHandler:stop()
 
-    self.column_x = 1
+    self.loop = false
     self.time = 0
 
-    -- Remove itself from updating
-    m_objset[self] = nil
-
-end
-
-
-----------------------------------------------------------------
-function SpriteHandler.update(deltaTime)
-
-    for obj in pairs(m_objset) do
-        if obj.looped then
-            obj.time = (obj.time + deltaTime * obj.speed) % 1
-        else
-            obj.time = obj.time + deltaTime * obj.speed
-
-            -- Expiration
-            if obj.time > 1 then
-                obj.time = 1
-                m_objset[obj] = nil
-            end
-        end
-    end
+    self.column_start = 1
 
 end
 
@@ -105,7 +103,8 @@ end
 function SpriteHandler:draw()
 
     -- Calculate the column index by time with lerp function
-    local column = math.floor(self.column_x + (self.column_y - self.column_x) * self.time)
+    local column = math.floor(self.column_start + (self.column_end - self.column_start) * self.time)
+    -- WHY FLOOR? it only removes decimal, but lua can handle decimal arays
 
     love.graphics.draw(self.image, self.quads[self.column_row][column])
 

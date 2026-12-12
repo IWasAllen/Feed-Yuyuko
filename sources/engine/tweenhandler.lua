@@ -20,115 +20,117 @@ end
 
 ----------------------------------------------------------------
 local function quadIn(time)
-    return time * time
+    return time ^ 2
 end
 
 
 ----------------------------------------------------------------
 local function quadOut(time)
-    return 1 - (1 - time) * (1 - time)
+    return 1 - (1 - time) ^ 2
 end
 
 
 ----------------------------------------------------------------
 local function quadInOut(time)
     if time < 0.5 then
-        return 2 * time * time
+        return 2 * time ^ 2
     else
-        return 1 - math.pow(-2 * time + 2, 2) / 2
+        return 1 - (-2 * time + 2) ^ 2 / 2
     end
 end
 
 
 ----------------------------------------------------------------
 local function cubicIn(time)
-    return time * time * time
+    return time ^ 3
 end
 
 
 ----------------------------------------------------------------
 local function cubicOut(time)
-    return 1 - math.pow(1 - time, 5)
+    return 1 - (1 - time) ^ 3
 end
 
 
 ----------------------------------------------------------------
 local function cubicInOut(time)
     if time < 0.5 then
-        return 16 * math.pow(time, 5)
+        return 4 * time ^ 3
     else
-        return 1 - math.pow(-2 * time + 2, 5) / 2
+        return 1 - (-2 * time + 2) ^ 3 / 2
     end
 end
 
 
 ----------------------------------------------------------------
 local function quartIn(time)
-    return math.pow(time, 4)
+    return time ^ 4
 end
 
 
 ----------------------------------------------------------------
 local function quartOut(time)
-    return 1 - math.pow(1 - time, 4)
+    return 1 - (1 - time) ^ 4
 end
 
 
 ----------------------------------------------------------------
 local function quartInOut(time)
     if time < 0.5 then
-        return 8 * math.pow(time, 4)
+        return 8 * time ^ 4
     else
-        return 1 - math.pow(-2 * time + 2, 4) / 2
+        return 1 - (-2 * time + 2) ^ 4 / 2
     end
 end
 
 
 ----------------------------------------------------------------
 local function backIn(time)
-    return 2.70158 * math.pow(time, 3) - 1.70158 * time * time
+    return 2.70158 * time ^ 3 - 1.70158 * time ^ 2
 end
 
 
 ----------------------------------------------------------------
 local function backOut(time)
-    return 2.70158 * math.pow(time - 1, 3) + 1.70158 * math.pow(time - 1, 2) + 1
+    return 1 + 2.70158 * (time - 1) ^ 3 + 1.70158 * (time - 1) ^ 2
 end
 
 
 ----------------------------------------------------------------
 local function backInOut(time)
     if time < 0.5 then
-        return (math.pow(time * 2, 2) * ((4.59491 + 1) * 2 * time - 4.59491)) / 2
+        return (2 * time) ^ 2 * (3.59491 * 2 * time - 2.59491) / 2
     else
-        return (math.pow(time * 2 - 2, 2) * ((4.59491 + 1) * (time * 2 - 2) + 4.59491) + 2) / 2
+        return ((2 * time - 2) ^ 2 * (3.59491 * (2 * time - 2) + 2.59491) + 2) / 2
     end
 end
 
 
 ----------------------------------------------------------------
 local function bounceIn(time)
-    return 1 - bounceOut(1 - time)
+    local n1 = 7.56250
+    local d1 = 2.75000
+
+    time = 1 - time
+
+    if time < 1 / d1 then
+        return 1 - n1 * time ^ 2
+    elseif time < 2 / d1 then
+        time = time - 1.5 / d1
+        return 1 - (n1 * time ^ 2 + 0.75)
+    elseif time < 2.5 / d1 then
+        time = time - 2.25 / d1
+        return 1 - (n1 * time ^ 2 + 0.9375)
+    else
+        time = time - 2.625 / d1
+        return 1 - (n1 * time ^ 2 + 0.984375)
+    end
 end
 
 
 ----------------------------------------------------------------
 local function bounceOut(time)
-    local n1 = 7.56250
-    local d1 = 2.75000
-
-    if time < 1 / d1 then
-        return n1 * time * time
-    elseif time < 2 / d1 then
-        time = time - 1.5 / d1
-        return n1 * time * time + 0.75
-    elseif time < 2.5 / d1 then
-        time = time - 2.25 / d1
-        return n1 * time * time + 0.9375
-    else
-        time = time - 2.625 / d1
-        return n1 * time * time + 0.984375
-    end
+    return 1 - bounceIn(1 - time)
 end
 
 
@@ -150,16 +152,16 @@ end
 
 ----------------------------------------------------------------
 local function circularOut(time)
-    return math.sqrt(1 - math.pow(time - 1, 2))
+    return math.sqrt(1 - (time - 1) ^ 2)
 end
 
 
 ----------------------------------------------------------------
 local function circularInOut(time)
     if time < 0.5 then
-        return (1 - math.sqrt(1 - math.pow(time * 2, 2))) / 2
+        return (1 - math.sqrt(1 - (time * 2) ^ 2)) / 2
     else
-        return (math.sqrt(1 - math.pow(time * -2 + 2, 2)) + 1) / 2
+        return (math.sqrt(1 - (time * -2 + 2) ^ 2) + 1) / 2
     end
 end
 
@@ -195,7 +197,7 @@ local EnumStyles = {
     circularIn    = circularIn;
     circularOut   = circularOut;
     circularInOut = circularInOut;
-    
+
     linear        = function(x) return x end;
 }
 
@@ -210,12 +212,12 @@ local function deep_copy(object, filter)
     local result = {}
 
     for i, v in pairs(filter) do
-        if not object[i] then
+        if object[i] == nil then
             error(string.format("attempt to tween unknown subject field or index at '%s'", i))
         end
 
         if type(object[i]) ~= type(v) then
-            error(string.format("attempt to tween different types with field '%s' and '%s'", object[i], v))
+            error(string.format("attempt to tween with non-number type(s) at '%s' and '%s'", object[i], v))
         end
 
         result[i] = deep_copy(object[i], v)
