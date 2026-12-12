@@ -1,18 +1,21 @@
 local SpriteHandler = require("sources/engine/spritehandler")
-
 local TweenHandler = require("sources/engine/tweenhandler")
 
-local Yuyuko = require("assets/characters/yuyuko/yuyuko")
+local box = {[false] = 0}
+local sprite = SpriteHandler.new("assets/characters/yuyuko/textures/mouth.png", 256, 256)
 
--- TODO:
--- dialogue
--- diet bar (in the future)
 
 ----------------------------------------------------------------
 function love.load()
 
     ------------------------------
-    -- Splashscreen
+    -- Initialization
+    ------------------------------
+    love.graphics.setBackgroundColor(255, 255, 255)
+    love.graphics.setDefaultFilter("linear", "linear")
+
+    ------------------------------
+    -- Splashscreen 
     ------------------------------
     local splash_image = love.graphics.newImage("assets/textures/ui/startup.png")
 
@@ -23,17 +26,18 @@ function love.load()
     )
     love.graphics.present()
 
-
     ------------------------------
     -- Game
     ------------------------------
-    love.graphics.setBackgroundColor(255, 255, 255)
-    love.graphics.setDefaultFilter("linear", "linear")
+    print("Welcome, Yuyuko!")
 
-    Yuyuko:load()
-
+    TweenHandler.new(box):play({[false] = 256}, "quartInOut")
+    sprite:play(2, 1, 0.25)
+sprite:row(4)
+    ------------------------------
     -- Cleanup
-    -- love.timer.sleep(0.25)
+    ------------------------------
+    love.timer.sleep(0.5 / 2)
     splash_image:release()
     collectgarbage("collect")
 
@@ -43,124 +47,40 @@ end
 ----------------------------------------------------------------
 function love.update(dt)
 
-    -- Game Engine Schedule
-    TweenHandler.update(dt)
+    -- Engine Schedule
     SpriteHandler.update(dt)
-
-    -- Game Interface Update
-    Yuyuko:update(dt)
+    TweenHandler.update(dt)
 
 end
 
-
+    
 ----------------------------------------------------------------
 function love.draw()
-
-    -- Drawing Yuyuko
-    love.graphics.push()
-
-        -- Center Bottom
-        love.graphics.translate(love.graphics.getWidth() / 2 - 160, love.graphics.getHeight() - 320)
-        -- Magic number '160' = 1280 (Yuyuko's Width) * 0.25 (Yuyuko's Scale) / 2
-        -- Magic number '320' = 1280 (Yuyuko's Height) * 0.25 (Yuyuko's Scale) / 4
-
-        Yuyuko:draw()
-
-    love.graphics.pop()
-
-end
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-----------------------------------------------------------------
--- Debug
-----------------------------------------------------------------
-local previousBytes = 0
-local previousTime = 0
-
-local previousAvgTime = 0
-local avgTime = {}
-
-function dbyte(restart)
-
-    local newBytes = collectgarbage("count")
-
-    if not restart then
-        local difference = newBytes - previousBytes
-        print(string.format("[DEBUG] %.1f Bytes (%.2fKB)", difference * 1024, difference))
-    end
-
-    previousBytes = newBytes
-
-end
-
-function dtime(restart)
-
-    local newTime = love.timer.getTime()
-
-    local difference = newTime - previousTime
-
-    previousTime = newTime
-
-    if not restart then
-        print(string.format("[DEBUG] Time elapsed %.7fs", difference))
-    end
-
-end
-
-function davg(restart)
-
-    local newTime = love.timer.getTime()
-
-    local difference = newTime - previousAvgTime
-
-    previousAvgTime = newTime
-
-    if restart then
-        return
-    end
-
-    table.insert(avgTime, difference)
     
-    if #avgTime > 30 then
-        table.remove(avgTime, 1)
-    end
-    
-    local sum = 0.00
-    
-    for i = 1, #avgTime do
-        sum = sum + avgTime[i]
-    end
+    love.graphics.setColor(0, 0, 0)
 
-    print(string.format("[DEBUG] Average time elapsed %.7fs", sum / #avgTime))
+    love.graphics.circle("fill", box[false] + 32, 32, 32)
+    
+    love.graphics.setColor(1, 1, 1)
+    sprite:draw()
 
 end
+
+
+--[[ TODO:
+
+    - Diet Bar
+
+--]]
+
 
 ----------------------------------------------------------------
 -- Yuyuko Debug
 ----------------------------------------------------------------
+--[[
 local toggle_cry = false
 
-function love.keypressed(key, scancode, isrepeat)
+    function love.keypressed(key, scancode, isrepeat)
 
     if scancode == 's' then
         Yuyuko:speak("The quick brown fox jumps over the lazy dog!")
@@ -171,7 +91,7 @@ function love.keypressed(key, scancode, isrepeat)
     end
     
     if scancode == "space" then
-        Yuyuko.base:blink()
+        Yuyuko.body:blink()
     end
 
     if scancode == "1" then
@@ -185,11 +105,11 @@ function love.keypressed(key, scancode, isrepeat)
     end
 
     if scancode == "5" then
-        Yuyuko.base:emotion("sad")
+        Yuyuko.body:emotion("sad")
     end
 
     if scancode == "6" then
-        Yuyuko.base:emotion("angry")
+        Yuyuko.body:emotion("angry")
     end
 
     if scancode == "7" then
@@ -197,4 +117,68 @@ function love.keypressed(key, scancode, isrepeat)
     end
 
 end
+]]--
 
+
+----------------------------------------------------------------
+-- Unit Debug
+----------------------------------------------------------------\
+local average_times = {}
+local previous_bytes = 0
+local previous_time = 0
+
+
+----------------------------------------------------------------
+function dbytes(restart)
+
+    local new_bytes = collectgarbage("count")
+
+    if not restart then
+        local difference = new_bytes - previous_bytes
+        print(string.format("[DEBUG] %.1f Bytes (%.2fKB)", difference * 1024, difference))
+    end
+
+    previous_bytes = new_bytes
+
+end
+
+
+----------------------------------------------------------------
+function dtime(restart)
+
+    local new_time = love.timer.getTime()
+
+    if not restart then
+        local difference = new_time - previous_time
+        print(string.format("[DEBUG] Time elapsed %.7fs", difference))
+    end
+
+    previous_time = new_time
+
+end
+
+
+----------------------------------------------------------------
+function davg(restart)
+
+    local current_time = love.timer.getTime()
+
+    if restart then
+        table.insert(average_times, current_time)
+        
+        if #average_times > 16 then
+            table.remove(average_times, 1)
+        end
+    else
+        average_times[#average_times] = current_time - average_times[#average_times]
+
+        local sum = 0
+
+        for i = 1, #average_times do
+            sum = sum + average_times[i]
+        end
+
+        print(string.format("[DEBUG] Average time elapsed %.7fs", sum / #average_times))
+    end
+
+end
