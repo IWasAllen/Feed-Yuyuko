@@ -6,15 +6,14 @@ function love.conf(t)
 
     t.window.width     = 852
     t.window.height    = 480
-    t.window.minwidth  = 1
-    t.window.minheight = 1
+    t.window.minwidth  = 852
+    t.window.minheight = 480
     t.window.resizable = true
     t.window.vsync     = 1
     
     t.modules.data     = false
     t.modules.joystick = false
     t.modules.keyboard = false
-    t.modules.math     = true
     t.modules.mouse    = false
     t.modules.physics  = false
     t.modules.thread   = false
